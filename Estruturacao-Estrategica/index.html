@@ -4472,7 +4472,8 @@ body[data-sales-model] [data-depends-on-sales-model] { display: revert; }
 /* respiro entre a lista e a linha do preço */
 .ee-plans .ee-plans__weeks, .ee-plans .ee-plans__combo .ee-packs-models { margin-bottom: clamp(18px, 2vw, 28px); }
 /* Fechado: só o card da E.E, na mesma largura que ele tem com o combo aberto */
-.ee-plans[data-combo="closed"] .ee-plans__combo { display: none; }
+.ee-plans[data-combo="closed"] .ee-plans__combo,
+.ee-plans[data-combo="closed"] .ee-plans__badge { display: none; }   /* o selo "Contratação combinada" só vale com o combo aberto */
 @media (min-width: 981px) {
   .ee-plans[data-combo="closed"] .ee-plans__grid {
     --g: clamp(14px, 1.8vw, 26px); --p: clamp(52px, 4.4vw, 68px);
@@ -9507,9 +9508,11 @@ document.addEventListener('DOMContentLoaded', function() {
       if (!animate || !comboCard.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var ease = 'cubic-bezier(.16,1,.3,1)';
       movers.forEach(function (el, i) {
-        var dx = from[i].left - el.getBoundingClientRect().left;
-        if (Math.abs(dx) > 1) el.animate([{ transform: 'translateX(' + dx + 'px)' }, { transform: 'none' }], { duration: 650, easing: ease });
+        var to = el.getBoundingClientRect(), dx = from[i].left - to.left, dy = from[i].top - to.top;
+        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 650, easing: ease });
       });
+      var badge = section.querySelector('.ee-plans__badge');
+      if (open && badge) badge.animate([{ opacity: 0, transform: 'translateY(16px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: ease, delay: 200, fill: 'backwards' });
       if (open) comboCard.animate([{ opacity: 0, transform: 'translateX(-48px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 650, easing: ease, delay: 80, fill: 'backwards' });
     }
     if (comboBtn) comboBtn.addEventListener('click', function () {
